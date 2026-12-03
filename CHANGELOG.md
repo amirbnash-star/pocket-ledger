@@ -1,0 +1,10 @@
+# Changelog
+
+Format: [Keep a Changelog](https://keepachangelog.com/).
+
+## [0.1.0] - 2026-12-03
+### Added
+- Today view with a safe-to-spend figure, spending log and bank CSV import
+- Cover, calendar, 12-month forecast, bills, income and one-offs
+- Savings and debt views, accounts, Ask Claude, backup and restore
+- Calculation tests
