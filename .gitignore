@@ -5,3 +5,7 @@ node_modules/
 .DS_Store
 *backup*.json
 *.csv
+
+# local tool-call logs
+receipts/
+review-receipts/
