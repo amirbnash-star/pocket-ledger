@@ -21,17 +21,19 @@ Bank apps show what has happened. This one works out what happens next.
 Every screen reads the same dated payment flows, worked out from accounts, bills, income, repayments and average spending. Bills and income keep an append-only change history. Payment dates follow England and Wales bank holidays. It is not financial advice.
 
 ## Tech
-Plain JavaScript, HTML and CSS with no framework. `engine.js` is the calculation model and `app.js` the interface. The artifact runtime provides storage and Ask Claude.
+Plain JavaScript, HTML and CSS with no framework. `engine.js` is the calculation model, `store.js` the on-device storage and `app.js` the interface. Inside Claude, the artifact runtime provides storage and Ask Claude.
 
 ## Run it
 - `sh build.sh` builds `pocket-ledger.html` (for the artifact) and `index.html` (standalone)
 - `node test.js` runs the calculation tests
-- Open `index.html#example` for the demo. Outside Claude, nothing is saved and Ask is off.
+- Open `index.html` to use it without a Claude account. Entries are saved in that browser only, so back up from Money, Settings. Ask is off
+- Open `index.html#example` for the demo
 
 ## Roadmap
 - [x] Artifact prototype
-- [ ] Standalone web app (a backend calling the Claude API)
-- [ ] Accounts and saves
+- [x] Standalone page that saves on the device
+- [ ] Ask Claude in the standalone app (a backend calling the Claude API)
+- [ ] Accounts and sync between devices
 - [ ] Sharing
 - [ ] Mobile app
 

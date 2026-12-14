@@ -25,4 +25,13 @@ m=new Model({...base,...ac('A','c',500),...ac('P','p',0),x:{id:'x',kind:'plan',n
 m=new Model({...base,...ac('A','c',500),'spend-2026-12':{id:'spend-2026-12',kind:'spend',items:{a:{id:'a',amt:20,acc:'A',cat:'x',date:T,at:5}}}},T);assert.equal(m.now().days[0].pos.A,480);
 assert.equal(readBank('Date,Description,Amount\n03/12/2026,Shop,-4.50\n02/12/2026,Pay,100').rows[0].amt,4.5);
 assert.equal(readBank('Transaction Date,Transaction Description,Debit Amount,Credit Amount,Balance\n03/12/2026,Shop,4.50,,10').rows[0]?.amt,4.5);
-console.log('ok');
+// on-device store used by the standalone build
+(async()=>{const {localDb}=new Function(fs.readFileSync(__dirname+'/store.js','utf8')+';return {localDb}')();
+const mem=x=>{const m=new Map(Object.entries(x||{}));return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(v.length>500){const e=new Error('full');e.name='QuotaExceededError';throw e}m.set(k,String(v))},removeItem:k=>m.delete(k)}};
+const ls=mem({'pf-tab':'plan','pf-db-broken':'{'}),read=db=>{let o;db.collection('x').onSnapshot(s=>o=s);return Object.fromEntries(o.docs.map(d=>[d.id,d.data()]))};
+const col=localDb(ls).collection('x');let seen=[];col.onSnapshot(s=>seen.push(s.docs.length));
+await col.doc('a').set({id:'a',kind:'account',name:'Joint'});await col.doc('b').set({id:'b',kind:'bill'});await col.doc('b').delete();
+assert.deepEqual(seen,[0,1,2,1]);assert.deepEqual(read(localDb(ls)),{a:{id:'a',kind:'account',name:'Joint'}});assert.equal(ls.getItem('pf-tab'),'plan');
+await assert.rejects(()=>col.doc('a').set({id:'a',note:'x'.repeat(600)}),e=>e.code==='quota_exceeded');assert.equal(read(localDb(ls)).a.name,'Joint');
+assert.equal(localDb({get length(){return 0},setItem(){throw new Error('blocked')}}),null);
+console.log('ok')})().catch(e=>{console.error(e);process.exit(1)});
