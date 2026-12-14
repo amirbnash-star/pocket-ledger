@@ -2,6 +2,13 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+### Added
+- The standalone page saves accounts, bills, income and spending in the browser, with no Claude account needed
+- Back up, restore and CSV export work in the standalone page
+### Fixed
+- The demo shows "Use my own data" as soon as storage is ready
+
 ## [0.1.0] - 2026-12-03
 ### Added
 - Today view with a safe-to-spend figure, spending log and bank CSV import
