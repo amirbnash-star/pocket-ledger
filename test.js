@@ -25,6 +25,12 @@ m=new Model({...base,...ac('A','c',500),...ac('P','p',0),x:{id:'x',kind:'plan',n
 m=new Model({...base,...ac('A','c',500),'spend-2026-12':{id:'spend-2026-12',kind:'spend',items:{a:{id:'a',amt:20,acc:'A',cat:'x',date:T,at:5}}}},T);assert.equal(m.now().days[0].pos.A,480);
 assert.equal(readBank('Date,Description,Amount\n03/12/2026,Shop,-4.50\n02/12/2026,Pay,100').rows[0].amt,4.5);
 assert.equal(readBank('Transaction Date,Transaction Description,Debit Amount,Credit Amount,Balance\n03/12/2026,Shop,4.50,,10').rows[0]?.amt,4.5);
+// standalone build: installable, offline, no requests to other sites
+const page=fs.readFileSync(__dirname+'/index.html','utf8'),man=JSON.parse(fs.readFileSync(__dirname+'/manifest.webmanifest','utf8'));
+assert(!/https?:\/\//.test(page),'standalone page loads something from another site');
+assert(page.includes('rel="manifest" href="manifest.webmanifest"')&&page.includes("register('sw.js')")&&page.includes('font/woff2;base64,'));
+const sw=fs.readFileSync(__dirname+'/sw.js','utf8'),files=JSON.parse(sw.match(/FILES=(\[[^\]]*\])/)[1].replace(/'/g,'"'));
+for(const f of [...files.filter(f=>f!=='./'),...man.icons.map(i=>i.src)])assert(fs.existsSync(__dirname+'/'+f),f+' missing');
 // on-device store used by the standalone build
 (async()=>{const {localDb}=new Function(fs.readFileSync(__dirname+'/store.js','utf8')+';return {localDb}')();
 const mem=x=>{const m=new Map(Object.entries(x||{}));return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(v.length>500){const e=new Error('full');e.name='QuotaExceededError';throw e}m.set(k,String(v))},removeItem:k=>m.delete(k)}};

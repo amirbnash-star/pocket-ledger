@@ -28,10 +28,12 @@ Plain JavaScript, HTML and CSS with no framework. `engine.js` is the calculation
 - `node test.js` runs the calculation tests
 - Open `index.html` to use it without a Claude account. Entries are saved in that browser only, so back up from Money, Settings. Ask is off
 - Open `index.html#example` for the demo
+- To host it, serve `index.html`, `manifest.webmanifest`, `sw.js` and `icons/` from one folder over HTTPS, on a domain of its own. People can then add it to their home screen and open it offline
 
 ## Roadmap
 - [x] Artifact prototype
 - [x] Standalone page that saves on the device
+- [x] Installable and works offline once hosted
 - [ ] Ask Claude in the standalone app (a backend calling the Claude API)
 - [ ] Accounts and sync between devices
 - [ ] Sharing
