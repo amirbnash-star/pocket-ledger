@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 - The standalone page saves accounts, bills, income and spending in the browser, with no Claude account needed
 - Back up, restore and CSV export work in the standalone page
+- The standalone page reminds you to back up 3 days after you start, then weekly, and Settings shows when you last backed up
 ### Fixed
 - The demo shows "Use my own data" as soon as storage is ready
 

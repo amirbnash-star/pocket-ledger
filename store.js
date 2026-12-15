@@ -6,3 +6,5 @@ const emit=()=>{const s={docs:docs(),metadata:{fromCache:false}};subs.forEach(f=
 if(typeof addEventListener==='function')addEventListener('storage',e=>{if(!e.key||e.key.startsWith(P))emit()});
 return {collection:()=>({onSnapshot(f){subs.push(f);f({docs:docs(),metadata:{fromCache:false}})},
 doc:id=>({async set(v){try{ls.setItem(P+id,JSON.stringify(v))}catch(e){throw {code:e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'?'quota_exceeded':'unavailable'}}emit()},async delete(){ls.removeItem(P+id);emit()}})})}}
+// Standalone data lives in one browser only. Remind 3 days after the first entry if never backed up, then weekly. Times in ms.
+function backupDue({last=0,since=0,snooze=0,now}){const D=864e5;if(!since||snooze>now)return false;return last?now-last>=7*D:now-since>=3*D}
