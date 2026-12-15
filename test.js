@@ -34,4 +34,9 @@ await col.doc('a').set({id:'a',kind:'account',name:'Joint'});await col.doc('b').
 assert.deepEqual(seen,[0,1,2,1]);assert.deepEqual(read(localDb(ls)),{a:{id:'a',kind:'account',name:'Joint'}});assert.equal(ls.getItem('pf-tab'),'plan');
 await assert.rejects(()=>col.doc('a').set({id:'a',note:'x'.repeat(600)}),e=>e.code==='quota_exceeded');assert.equal(read(localDb(ls)).a.name,'Joint');
 assert.equal(localDb({get length(){return 0},setItem(){throw new Error('blocked')}}),null);
+// backup reminder: 3 days after first data if never backed up, then weekly; Later snoozes
+const {backupDue}=new Function(fs.readFileSync(__dirname+'/store.js','utf8')+';return {backupDue}')(),D=864e5,t0=Date.UTC(2026,11,1);
+assert.equal(backupDue({now:t0}),false);assert.equal(backupDue({since:t0,now:t0+2*D}),false);assert.equal(backupDue({since:t0,now:t0+3*D}),true);
+assert.equal(backupDue({since:t0,last:t0+3*D,now:t0+9*D}),false);assert.equal(backupDue({since:t0,last:t0+3*D,now:t0+10*D}),true);
+assert.equal(backupDue({since:t0,last:t0,snooze:t0+12*D,now:t0+10*D}),false);assert.equal(backupDue({since:t0,last:t0,snooze:t0+9*D,now:t0+10*D}),true);
 console.log('ok')})().catch(e=>{console.error(e);process.exit(1)});
