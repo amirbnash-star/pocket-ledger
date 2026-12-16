@@ -34,4 +34,7 @@ await col.doc('a').set({id:'a',kind:'account',name:'Joint'});await col.doc('b').
 assert.deepEqual(seen,[0,1,2,1]);assert.deepEqual(read(localDb(ls)),{a:{id:'a',kind:'account',name:'Joint'}});assert.equal(ls.getItem('pf-tab'),'plan');
 await assert.rejects(()=>col.doc('a').set({id:'a',note:'x'.repeat(600)}),e=>e.code==='quota_exceeded');assert.equal(read(localDb(ls)).a.name,'Joint');
 assert.equal(localDb({get length(){return 0},setItem(){throw new Error('blocked')}}),null);
+// delete everything: this app's keys go, keys from other pages on the same address stay
+const ls2=mem({'pf-tab':'plan','pf-acc':'a','pf-db-a':'{"id":"a","kind":"account"}','other':'x'}),db2=localDb(ls2);let last;db2.collection('x').onSnapshot(s=>last=s.docs.length);
+db2.clear();assert.equal(last,0);assert.deepEqual([...Array(ls2.length).keys()].map(i=>ls2.key(i)),['other']);
 console.log('ok')})().catch(e=>{console.error(e);process.exit(1)});
