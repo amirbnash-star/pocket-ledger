@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 ### Added
+- Quick start on first run: enter your current account balance, monthly take-home pay and next pay day on one screen to see what is safe to spend straight away. Bills and other accounts can be added afterwards
 - The standalone page saves accounts, bills, income and spending in the browser, with no Claude account needed
 - Back up, restore and CSV export work in the standalone page
 - "Delete all my data" in Money, Settings removes everything the standalone page saved in the browser, after a confirmation tick. A short note there says what is stored and that nothing is sent anywhere
