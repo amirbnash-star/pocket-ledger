@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');const src=fs.readFileSync(__dirname+'/engine.js','utf8');
-const {Model,holidays,shift,occur,readBank,addD}=new Function(src+';return {Model,holidays,shift,occur,readBank,addD}')();
+const {Model,holidays,shift,occur,readBank,addD,starter}=new Function(src+';return {Model,holidays,shift,occur,readBank,addD,starter}')();
 assert.deepEqual([...holidays(2026)].sort(),['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28']);
 assert.deepEqual([...holidays(2027)].filter(x=>x>'2027-12').sort(),['2027-12-27','2027-12-28']);
 assert.equal(shift('2026-12-26','next'),'2026-12-29');assert.equal(shift('2026-12-27','before'),'2026-12-24');
@@ -25,6 +25,10 @@ m=new Model({...base,...ac('A','c',500),...ac('P','p',0),x:{id:'x',kind:'plan',n
 m=new Model({...base,...ac('A','c',500),'spend-2026-12':{id:'spend-2026-12',kind:'spend',items:{a:{id:'a',amt:20,acc:'A',cat:'x',date:T,at:5}}}},T);assert.equal(m.now().days[0].pos.A,480);
 assert.equal(readBank('Date,Description,Amount\n03/12/2026,Shop,-4.50\n02/12/2026,Pay,100').rows[0].amt,4.5);
 assert.equal(readBank('Transaction Date,Transaction Description,Debit Amount,Credit Amount,Balance\n03/12/2026,Shop,4.50,,10').rows[0]?.amt,4.5);
+// quick start: one account and one pay give a safe-to-spend figure up to the day before pay
+{const q=starter({bal:640,pay:2100,payday:'2026-12-18'},T,1,'q');assert.deepEqual(Object.keys(q),['acc-q','income-q']);assert.equal(q['income-q'].versions[0].into,'acc-q');
+m=new Model({...base,...q},T);const sf=m.safe();assert(sf.any);assert.equal(sf.next.date,'2026-12-18');assert.equal(sf.amt,640);assert.equal(sf.n,15);assert.equal(m.monthly().income,2100);
+m=new Model({...base,...q,...bill('rent',500,'acc-q','2026-01-10')},T);assert.equal(m.safe().amt,140)}
 // on-device store used by the standalone build
 (async()=>{const {localDb}=new Function(fs.readFileSync(__dirname+'/store.js','utf8')+';return {localDb}')();
 const mem=x=>{const m=new Map(Object.entries(x||{}));return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(v.length>500){const e=new Error('full');e.name='QuotaExceededError';throw e}m.set(k,String(v))},removeItem:k=>m.delete(k)}};
