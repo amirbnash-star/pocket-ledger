@@ -29,6 +29,10 @@ assert.equal(readBank('Transaction Date,Transaction Description,Debit Amount,Cre
 {const q=starter({bal:640,pay:2100,payday:'2026-12-18'},T,1,'q');assert.deepEqual(Object.keys(q),['acc-q','income-q']);assert.equal(q['income-q'].versions[0].into,'acc-q');
 m=new Model({...base,...q},T);const sf=m.safe();assert(sf.any);assert.equal(sf.next.date,'2026-12-18');assert.equal(sf.amt,640);assert.equal(sf.n,15);assert.equal(m.monthly().income,2100);
 m=new Model({...base,...q,...bill('rent',500,'acc-q','2026-01-10')},T);assert.equal(m.safe().amt,140)}
+// privacy notice for the hosted standalone page: loads nothing from other sites, is linked, and its font line matches the build
+{const pv=fs.readFileSync(__dirname+'/privacy.html','utf8'),ix=fs.readFileSync(__dirname+'/index.html','utf8');
+assert(!/<(script|link|img|iframe)\b|\bsrc=|url\(/i.test(pv),'privacy.html must not load anything');assert(ix.includes('href="privacy.html"'));
+assert.equal(pv.includes('Google Fonts'),ix.includes('fonts.googleapis.com'),'privacy.html says the page uses Google Fonts only when index.html does')}
 // on-device store used by the standalone build
 (async()=>{const {localDb}=new Function(fs.readFileSync(__dirname+'/store.js','utf8')+';return {localDb}')();
 const mem=x=>{const m=new Map(Object.entries(x||{}));return {get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{if(v.length>500){const e=new Error('full');e.name='QuotaExceededError';throw e}m.set(k,String(v))},removeItem:k=>m.delete(k)}};

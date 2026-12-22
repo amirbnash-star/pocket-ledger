@@ -28,6 +28,7 @@ Plain JavaScript, HTML and CSS with no framework. `engine.js` is the calculation
 - `node test.js` runs the calculation tests
 - Open `index.html` to use it without a Claude account. Entries are saved in that browser only, so back up from Money, Settings. Ask is off
 - Open `index.html#example` for the demo
+- `privacy.html` is the privacy notice for the hosted page. Fill in the "Who runs this page" section before publishing. `node test.js` fails if its font line stops matching the build
 
 ## Roadmap
 - [x] Artifact prototype
